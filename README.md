@@ -1,10 +1,19 @@
 # Prism App Store
 
-Every Prism app that verifies, in one place. Which apps are listed, and in what
-order, is decided by this app's own model, whose rules Lean's kernel proves.
+<picture>
+  <source srcset="assets/readme-banner.webp" type="image/webp">
+  <img src="assets/readme-banner.png" alt="Prism App Store, UOR Foundation" width="100%">
+</picture>
 
-Built with `npx prism-code@latest init`, from the canonical
-[UOR Prism template](https://github.com/UOR-Foundation/template).
+**Discover curated Prism applications and inspect the modeled admission and ranking rules behind their catalog.**
+
+[Open the store](https://uor-foundation.github.io/prism-app-store/) · [Model rules](#what-the-model-proves) · [Catalog pipeline](#how-it-stays-populated) · [Run locally](#run-it) · [Limits](#known-limits)
+
+The store consumes registry-reported example counts and star counts. Its model decides admission and order for supplied records; upstream discovery, editorial exclusions, featured placement, and explicitly unverified external games are distinct from that model decision. It does not independently verify every app or guarantee complete discovery.
+
+The repository was initialized with the historical Prism starter. See [Prism Code](https://github.com/UOR-Foundation/prism-code) for current tooling and [the neutral Foundation Template](https://github.com/UOR-Foundation/template) for common governance; the existing project's locks remain binding until a qualified migration.
+
+**Start here:** inspect [the listing rule](app/src/Contract.lex.tex) and compare `admit 000003 000003` (expected `listed`) with `admit 000000 000000` (expected `hidden`). These are source-derived expectations, not a newly executed proof or live browser result.
 
 ## What the model proves
 
@@ -14,7 +23,7 @@ the generated `CONFORMANCE.md`.
 
 | ID | Claim | Theorems |
 | --- | --- | --- |
-| AS-01 | An app is listed exactly when it declares at least one example and every one passes | `listed_needs_every_example`, `listed_needs_an_example`, `every_pass_is_listed` |
+| AS-01 | Given supplied counts, the model returns listed exactly when total is positive and passed equals total | `listed_needs_every_example`, `listed_needs_an_example`, `every_pass_is_listed` |
 | AS-02 | Apps are ordered by stars, then by examples; the order is antisymmetric and ties only identical keys | `more_stars_first`, `examples_break_star_ties`, `order_is_antisymmetric`, `tie_only_for_equal_keys` |
 | AS-03 | Any other request is answered `invalid request` | `accepts_exactly_a_request` |
 
@@ -48,31 +57,30 @@ What the store shows is curated in three data files under `tools/`. `withheld.js
 its reason. For now it lists only apps with a working interface of their own: no kernels, nothing that opens
 blank, no bare request forms. `categories.json` names each listed app's category. `external.json` names playable
 games that publish no Prism holo yet. They are shown after every verified app, labelled Not verified, and open their
-own site. None of this changes what the model decides about verified apps.
+own site. These filters determine the model's input population, not its mathematical admission function. External games are not granted verified status.
 
 An app missing from `categories.json` gets a category read from its own name
 and first sentence (Finance, Games, Security and so on, else Utilities). An app
 whose icon is the template's default gets a mark of its own instead: a line
 glyph read the same way, or its initials, on a tile coloured by its
-fingerprint. Both are presentation. Which apps are listed, and their order,
-are only ever the model's answers.
+fingerprint. Both are presentation. The admitted catalog uses model answers for admission and ranking; curated exclusions and featured placement remain separate.
 
 `.github/workflows/catalog.yml` runs every ten minutes, and on a `prism-registry-index` dispatch. When the index differs from
 the one the published store was built from (its `index.txt`), it writes the
 catalog again, runs `check`, `build` and `verify`, and publishes the verified
-holo to GitHub Pages. Every app made with `npx prism-code@latest init` appears here once the
-registry has verified it (it runs every fifteen minutes), with no hand edit and
-nothing to add to the app. The `catalog.js` committed here is a snapshot
+holo to GitHub Pages. Registry discovery and the store's explicit curation limit what appears here. A successful registry result is not a promise of inclusion. The `catalog.js` committed here is a snapshot
 for local runs; the published store carries its own.
 
 ## Run it
 
+Use Node.js 22, as selected by the [catalog workflow](.github/workflows/catalog.yml). Catalog regeneration reads the live registry; use a disposable checkout and review any generated changes. The commands below match the workflow's CLI version at this source revision. They have not been executed as part of this documentation pass.
+
 ```sh
 node tools/catalog.mjs        # read the index into app/view/catalog.js
-npx prism-code check          # the model checks and every theorem is proved
-npx prism-code build          # write the holo and replay every vector
-npx prism-code verify         # judge what was built
-npx prism-code run            # serve it locally
+npx -y prism-code@0.11.3 check   # check the model using the workflow's pinned CLI
+npx -y prism-code@0.11.3 build   # build and replay the acceptance vectors
+npx -y prism-code@0.11.3 verify  # verify the built artifact
+npx -y prism-code@0.11.3 run     # serve it locally
 ```
 
 ## Known limits
