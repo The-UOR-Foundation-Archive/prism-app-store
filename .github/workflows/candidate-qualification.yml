@@ -1,0 +1,29 @@
+# Verify the committed candidate, not a refreshed or published catalog.
+# The existing catalog workflow remains the full publication gate.
+name: candidate qualification
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check, build and verify committed application
+        run: |
+          npx -y prism-code@0.11.3 check --json
+          npx -y prism-code@0.11.3 build --json
+          npx -y prism-code@0.11.3 verify --json
+      - name: Reject drift in tracked inputs or generated files
+        run: git diff --exit-code HEAD --
