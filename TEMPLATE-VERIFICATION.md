@@ -24,3 +24,22 @@ exited non-zero and named the code below. Restored, the same command exits 0.
 | Rule | Planted defect | Refused with |
 | --- | --- | --- |
 | R3 | `listing` admits an app when `passed <=? total`, so an app with a failing example would be listed | `contract.theorem-unproved` for `Contract.listed_needs_every_example` (7 of 8 proved) |
+
+## Candidate qualification evidence
+
+The PR-only candidate qualifier uses `prism-code@0.11.3` against the committed
+catalog and has no Pages publication steps. It runs `check`, `build` and
+`verify`, then refuses tracked-file drift.
+
+At candidate `40a0ded73f180e93eff0533f6a04d3f633648159`,
+[hosted run 49346898492](https://github.com/UOR-Foundation/prism-app-store/actions/runs/49346898492)
+(job 151857133432) proved all 8 theorems and replayed all 21 vectors.
+The candidate and synthetic merge trees were identical. The following
+representative negative test also ran in the isolated CI checkout:
+
+| Rule | Planted defect | Refused with | Restored result |
+| --- | --- | --- | --- |
+| R1 | Append a comment to generated `CONFORMANCE.md` | `prism-code check --json`: nonzero, `contract.conformance` for `CONFORMANCE.md` | Exit zero, empty diagnostics, clean tracked tree |
+
+This is evidence for the named revision, not a claim of browser usability,
+production publication, or automatic admission of later candidates.

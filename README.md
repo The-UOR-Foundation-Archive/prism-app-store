@@ -5,6 +5,8 @@
   <img src="assets/readme-banner.png" alt="Prism App Store, UOR Foundation" width="100%">
 </picture>
 
+[![Catalog publication workflow](https://github.com/UOR-Foundation/prism-app-store/actions/workflows/catalog.yml/badge.svg?branch=main)](https://github.com/UOR-Foundation/prism-app-store/actions/workflows/catalog.yml)
+
 **Discover curated Prism applications and inspect the modeled admission and ranking rules behind their catalog.**
 
 [Open the store](https://uor-foundation.github.io/prism-app-store/) · [Model rules](#what-the-model-proves) · [Catalog pipeline](#how-it-stays-populated) · [Run locally](#run-it) · [Limits](#known-limits)
@@ -13,7 +15,7 @@ The store consumes registry-reported example counts and star counts. Its model d
 
 The repository was initialized with the historical Prism starter. See [Prism Code](https://github.com/UOR-Foundation/prism-code) for current tooling and [the neutral Foundation Template](https://github.com/UOR-Foundation/template) for common governance; the existing project's locks remain binding until a qualified migration.
 
-**Start here:** inspect [the listing rule](app/src/Contract.lex.tex) and compare `admit 000028 000028` (expected `listed`) with `admit 000000 000000` (expected `hidden`). These are source-derived expectations, not a newly executed proof or live browser result.
+**Start here:** inspect [the listing rule](app/src/Contract.lex.tex) and compare `admit 000028 000028` (expected `listed`) with `admit 000019 000022` (expected `hidden`). Both are registered acceptance examples; the native qualification run described below replayed the full vector suite. This is model evidence, not a live browser test.
 
 ## What the model proves
 
@@ -66,23 +68,22 @@ whose icon is the template's default gets a mark of its own instead: a line
 glyph read the same way, or its initials, on a tile coloured by its
 fingerprint. Both are presentation. The admitted catalog uses model answers for admission and ranking; curated exclusions and featured placement remain separate.
 
-`.github/workflows/catalog.yml` runs every ten minutes, and on a `prism-registry-index` dispatch. When the index differs from
-the one the published store was built from (its `index.txt`), it writes the
-catalog again, runs `check`, `build` and `verify`, and publishes the verified
-holo to GitHub Pages. Registry discovery and the store's explicit curation limit what appears here. A successful registry result is not a promise of inclusion. The `catalog.js` committed here is a snapshot
+`.github/workflows/catalog.yml` runs every ten minutes, on pushes to `main`, on manual dispatch, and on a `prism-registry-index` dispatch. Scheduled runs refresh only if the index differs from the published `index.txt`; the other triggers rebuild and publish after successful `check`, `build` and `verify`. Registry discovery and the store's explicit curation limit what appears here. A successful registry result is not a promise of inclusion. The `catalog.js` committed here is a snapshot
 for local runs; the published store carries its own.
 
 ## Run it
 
-Use Node.js 22, as selected by the [catalog workflow](.github/workflows/catalog.yml). Catalog regeneration reads the live registry; use a disposable checkout and review any generated changes. The commands below match the workflow's CLI version at this source revision. They have not been executed as part of this documentation pass.
+Use Node.js 22, as selected by the [catalog workflow](.github/workflows/catalog.yml). From a checkout of this repository, use the committed catalog snapshot for a first verification; no live catalog refresh is necessary.
 
 ```sh
-node tools/catalog.mjs        # read the index into app/view/catalog.js
-npx -y prism-code@0.11.3 check   # check the model using the workflow's pinned CLI
-npx -y prism-code@0.11.3 build   # build and replay the acceptance vectors
-npx -y prism-code@0.11.3 verify  # verify the built artifact
-npx -y prism-code@0.11.3 run     # serve it locally
+npx -y prism-code@0.11.3 check
+npx -y prism-code@0.11.3 build
+npx -y prism-code@0.11.3 verify
 ```
+
+Expected first success: all three commands succeed, with 8 model theorems proved and 21 acceptance vectors replayed. The [non-publishing qualification run](https://github.com/UOR-Foundation/prism-app-store/actions/runs/49346898492) observed this result on the preceding candidate using the same application and pinned CLI. See [verification evidence](TEMPLATE-VERIFICATION.md).
+
+To explore the local interface, use `npx -y prism-code@0.11.3 run`. This browser interaction has not been exercised in the qualification job. Catalog regeneration (`node tools/catalog.mjs`) is optional and reads the live registry; use a disposable checkout and review any generated changes.
 
 ## Known limits
 
@@ -96,6 +97,6 @@ app.
 
 [AGENTS.md](AGENTS.md) holds rules R1 to R6 and the order of work.
 [TEMPLATE-VERIFICATION.md](TEMPLATE-VERIFICATION.md) records this repository's
-gate and planted defects.
+gate and planted defects. The [candidate qualification workflow](.github/workflows/candidate-qualification.yml) verifies committed inputs without deploying Pages.
 
 Licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).
