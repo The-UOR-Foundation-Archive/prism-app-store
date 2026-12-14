@@ -13,7 +13,7 @@ The store consumes registry-reported example counts and star counts. Its model d
 
 The repository was initialized with the historical Prism starter. See [Prism Code](https://github.com/UOR-Foundation/prism-code) for current tooling and [the neutral Foundation Template](https://github.com/UOR-Foundation/template) for common governance; the existing project's locks remain binding until a qualified migration.
 
-**Start here:** inspect [the listing rule](app/src/Contract.lex.tex) and compare `admit 000003 000003` (expected `listed`) with `admit 000000 000000` (expected `hidden`). These are source-derived expectations, not a newly executed proof or live browser result.
+**Start here:** inspect [the listing rule](app/src/Contract.lex.tex) and compare `admit 000028 000028` (expected `listed`) with `admit 000000 000000` (expected `hidden`). These are source-derived expectations, not a newly executed proof or live browser result.
 
 ## What the model proves
 
@@ -25,7 +25,7 @@ the generated `CONFORMANCE.md`.
 | --- | --- | --- |
 | AS-01 | Given supplied counts, the model returns listed exactly when total is positive and passed equals total | `listed_needs_every_example`, `listed_needs_an_example`, `every_pass_is_listed` |
 | AS-02 | Apps are ordered by stars, then by examples; the order is antisymmetric and ties only identical keys | `more_stars_first`, `examples_break_star_ties`, `order_is_antisymmetric`, `tie_only_for_equal_keys` |
-| AS-03 | Any other request is answered `invalid request` | `accepts_exactly_a_request` |
+| AS-03 | The dispatcher checks request length, command spelling, digit fields and separators before returning an answer; otherwise it returns `invalid request`. The named theorem establishes the length restriction; the other format checks are implemented in the dispatcher and covered by acceptance examples. | `accepts_exactly_a_request` |
 
 The protocol is plain text, every number six digits:
 
@@ -40,13 +40,12 @@ anything else                                  -> invalid request
 A Prism View has no network wherever it runs, so the store cannot read the
 index itself. `tools/catalog.mjs` reads the
 [Prism registry's index](https://uor-foundation.github.io/prism-registry/index/current.json)
-([UOR-Foundation/prism-registry](https://github.com/UOR-Foundation/prism-registry): every app made with
-`npx prism-code@latest init`, found on GitHub, rebuilt from source, verified and addressed by BLAKE3)
+([UOR-Foundation/prism-registry](https://github.com/UOR-Foundation/prism-registry): reports discovered Prism applications and their verification and content-addressed artifact results)
 the way `<prism-frame>` does (the pointer, then the snapshot it names, used only
 when its SHA-256 matches) and writes `app/view/catalog.js`, carrying each app's
 icon as data, and the store's one line for it (`tools/taglines.json`, by its
 repository; an app with none shows its own first sentence). That file is data
-only; the page asks the model about every app.
+only; the page asks the model about each retained registry application, not external games.
 
 Each app's cover is a picture of it running, taken by `tools/covers.mjs` with no hand in it. The workflow opens
 every listed app in the holospace in headless Chromium, exactly as the store opens it, and pictures it once it has
@@ -56,8 +55,10 @@ draws keeps its icon. The feature and the stories show covers, and every line is
 What the store shows is curated in three data files under `tools/`. `withheld.json` names apps it does not list, each with
 its reason. For now it lists only apps with a working interface of their own: no kernels, nothing that opens
 blank, no bare request forms. `categories.json` names each listed app's category. `external.json` names playable
-games that publish no Prism holo yet. They are shown after every verified app, labelled Not verified, and open their
-own site. These filters determine the model's input population, not its mathematical admission function. External games are not granted verified status.
+games that publish no Prism holo yet. They are appended after model-admitted registry applications in the general catalog, labelled Not verified, and open their
+own site. Featured placement is a separate presentation choice. These filters determine the model's input population, not its mathematical admission function. External games are not granted verified status.
+
+In Discover, the current page selects up to three named featured repositories from the displayed catalog; if none is present, it uses the first three model-ranked applications. This does not change the model's ranking or verify an external game.
 
 An app missing from `categories.json` gets a category read from its own name
 and first sentence (Finance, Games, Security and so on, else Utilities). An app
