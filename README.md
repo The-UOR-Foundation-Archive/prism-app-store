@@ -1,11 +1,17 @@
 # Prism App Store
 
+Development has moved to [Prism Registry’s store directory](https://github.com/UOR-Foundation/prism-registry/tree/main/store). [Open the store](https://uor-foundation.github.io/prism-registry/store/) or [report an issue](https://github.com/UOR-Foundation/prism-registry/issues).
+
+This repository preserves the original history. The final Pages workflow is manual and checks the new store and the content-addressed files before publishing the redirect. The original project documentation follows for historical reference.
+
+## Original project documentation
+
 <picture>
   <source srcset="assets/readme-banner.webp" type="image/webp">
   <img src="assets/readme-banner.png" alt="Prism App Store, UOR Foundation" width="100%">
 </picture>
 
-[![Catalog publication workflow](https://github.com/UOR-Foundation/prism-app-store/actions/workflows/catalog.yml/badge.svg?branch=main)](https://github.com/UOR-Foundation/prism-app-store/actions/workflows/catalog.yml)
+
 
 **Discover curated Prism applications and inspect the modeled admission and ranking rules behind their catalog.**
 
